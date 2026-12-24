@@ -140,8 +140,12 @@ Peek at messages in a queue without consuming them. Uses `ack_requeue_true` — 
 | Parameter | Type | Description |
 |---|---|---|
 | `queue_name` | string | Exact queue name (required) |
-| `count` | number | Messages to peek (default: 1, max: 10) |
+| `count` | number | Messages to peek (default: 1). Returns fewer if the queue holds fewer. |
+| `offset` | number | Messages to skip from the head of the queue (default: 0) |
 | `encoding` | `auto \| base64` | Payload encoding (default: `auto`) |
+| `truncate` | number | Cut each payload to this many bytes (default: no limit) |
+
+RabbitMQ has no native offset. The server fetches `offset + count` messages and returns only the last `count`. The broker still fetches and requeues the skipped messages. On a quorum queue, this adds 1 to the delivery count of every fetched message. If consumers are active, messages can move between two peeks.
 
 ---
 

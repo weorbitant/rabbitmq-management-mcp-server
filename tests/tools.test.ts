@@ -135,14 +135,38 @@ describe('get-queue-messages handler', () => {
     expect(result).toHaveLength(1);
   });
 
-  it('should respect custom count capped at 10', async () => {
+  it('should pass a custom count above 10 to the API unchanged', async () => {
     const client = createMockClient({ post: vi.fn().mockResolvedValue([]) });
 
     await handleGetQueueMessages(client, { queue_name: 'my.queue', count: 50 });
 
     expect(client.post).toHaveBeenCalledWith(
       expect.any(String),
-      expect.objectContaining({ count: 10 })
+      expect.objectContaining({ count: 50 })
+    );
+  });
+
+  it('should fetch offset + count messages and return only the slice after the offset', async () => {
+    const fetched = [...Array(15).keys()].map((index) => ({ payload: `msg-${index + 1}` }));
+    const client = createMockClient({ post: vi.fn().mockResolvedValue(fetched) });
+
+    const result = await handleGetQueueMessages(client, { queue_name: 'my.queue', count: 5, offset: 10 });
+
+    expect(client.post).toHaveBeenCalledWith(
+      expect.any(String),
+      expect.objectContaining({ count: 15 })
+    );
+    expect(result).toEqual(fetched.slice(10, 15));
+  });
+
+  it('should forward truncate to the API when given', async () => {
+    const client = createMockClient({ post: vi.fn().mockResolvedValue([]) });
+
+    await handleGetQueueMessages(client, { queue_name: 'my.queue', truncate: 500 });
+
+    expect(client.post).toHaveBeenCalledWith(
+      expect.any(String),
+      expect.objectContaining({ truncate: 500 })
     );
   });
 });
