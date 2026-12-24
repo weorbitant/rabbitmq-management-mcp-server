@@ -140,7 +140,7 @@ Peek at messages in a queue without consuming them. Uses `ack_requeue_true` — 
 | Parameter | Type | Description |
 |---|---|---|
 | `queue_name` | string | Exact queue name (required) |
-| `count` | number | Messages to peek (default: 1, max: 10) |
+| `count` | number | Messages to peek (default: 1). Returns fewer if the queue holds fewer. |
 | `encoding` | `auto \| base64` | Payload encoding (default: `auto`) |
 
 ---

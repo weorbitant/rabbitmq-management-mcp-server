@@ -91,7 +91,7 @@ const main = async (): Promise<void> => {
     description: 'Peek at messages in a queue without consuming them (uses ack_requeue_true). Returns payload, properties, headers, routing_key. Useful for inspecting stuck or problematic messages.',
     inputSchema: z.object({
       queue_name: z.string().describe('Exact queue name'),
-      count: z.number().int().min(1).max(10).optional().describe('Number of messages to peek (default: 1, max: 10)'),
+      count: z.number().int().min(1).optional().describe('Number of messages to peek (default: 1). Returns fewer if the queue holds fewer.'),
       encoding: z.enum(['auto', 'base64']).optional().describe('Payload encoding (default: auto)'),
     }),
   }, async (args) => {

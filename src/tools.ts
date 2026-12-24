@@ -90,7 +90,7 @@ export const handleGetQueueMessages = async (
   client: RabbitMQClient,
   params: GetMessagesParams
 ): Promise<unknown[]> => {
-  const count = Math.min(params.count ?? 1, 10);
+  const count: number = params.count ?? 1;
   const encoding = params.encoding ?? 'auto';
 
   return client.post<unknown[]>(
