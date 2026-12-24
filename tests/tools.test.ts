@@ -158,6 +158,17 @@ describe('get-queue-messages handler', () => {
     );
     expect(result).toEqual(fetched.slice(10, 15));
   });
+
+  it('should forward truncate to the API when given', async () => {
+    const client = createMockClient({ post: vi.fn().mockResolvedValue([]) });
+
+    await handleGetQueueMessages(client, { queue_name: 'my.queue', truncate: 500 });
+
+    expect(client.post).toHaveBeenCalledWith(
+      expect.any(String),
+      expect.objectContaining({ truncate: 500 })
+    );
+  });
 });
 
 describe('list-connections handler', () => {

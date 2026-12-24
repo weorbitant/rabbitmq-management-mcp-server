@@ -85,6 +85,7 @@ type GetMessagesParams = {
   count?: number;
   offset?: number;
   encoding?: string;
+  truncate?: number;
 };
 
 // The Management API always reads from the head of the queue and has no offset.
@@ -96,10 +97,12 @@ export const handleGetQueueMessages = async (
   const count: number = params.count ?? 1;
   const offset: number = params.offset ?? 0;
   const encoding: string = params.encoding ?? 'auto';
+  const truncateField: { truncate?: number } =
+    params.truncate === undefined ? {} : { truncate: params.truncate };
 
   const fetched: unknown[] = await client.post<unknown[]>(
     `/api/queues/${client.encodedVhost}/${encodeComponent(params.queue_name)}/get`,
-    { count: offset + count, ackmode: 'ack_requeue_true', encoding }
+    { count: offset + count, ackmode: 'ack_requeue_true', encoding, ...truncateField }
   );
   return fetched.slice(offset);
 };
