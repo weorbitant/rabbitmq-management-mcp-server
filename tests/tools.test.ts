@@ -145,6 +145,19 @@ describe('get-queue-messages handler', () => {
       expect.objectContaining({ count: 50 })
     );
   });
+
+  it('should fetch offset + count messages and return only the slice after the offset', async () => {
+    const fetched = [...Array(15).keys()].map((index) => ({ payload: `msg-${index + 1}` }));
+    const client = createMockClient({ post: vi.fn().mockResolvedValue(fetched) });
+
+    const result = await handleGetQueueMessages(client, { queue_name: 'my.queue', count: 5, offset: 10 });
+
+    expect(client.post).toHaveBeenCalledWith(
+      expect.any(String),
+      expect.objectContaining({ count: 15 })
+    );
+    expect(result).toEqual(fetched.slice(10, 15));
+  });
 });
 
 describe('list-connections handler', () => {

@@ -83,20 +83,25 @@ export const handleListQueueConsumers = async (
 type GetMessagesParams = {
   queue_name: string;
   count?: number;
+  offset?: number;
   encoding?: string;
 };
 
+// The Management API always reads from the head of the queue and has no offset.
+// To skip messages, fetch offset + count and return only the slice after the offset.
 export const handleGetQueueMessages = async (
   client: RabbitMQClient,
   params: GetMessagesParams
 ): Promise<unknown[]> => {
   const count: number = params.count ?? 1;
-  const encoding = params.encoding ?? 'auto';
+  const offset: number = params.offset ?? 0;
+  const encoding: string = params.encoding ?? 'auto';
 
-  return client.post<unknown[]>(
+  const fetched: unknown[] = await client.post<unknown[]>(
     `/api/queues/${client.encodedVhost}/${encodeComponent(params.queue_name)}/get`,
-    { count, ackmode: 'ack_requeue_true', encoding }
+    { count: offset + count, ackmode: 'ack_requeue_true', encoding }
   );
+  return fetched.slice(offset);
 };
 
 // --- Connection Tools ---

@@ -92,6 +92,7 @@ const main = async (): Promise<void> => {
     inputSchema: z.object({
       queue_name: z.string().describe('Exact queue name'),
       count: z.number().int().min(1).optional().describe('Number of messages to peek (default: 1). Returns fewer if the queue holds fewer.'),
+      offset: z.number().int().min(0).optional().describe('Number of messages to skip from the head of the queue (default: 0). The broker still fetches and requeues the skipped messages.'),
       encoding: z.enum(['auto', 'base64']).optional().describe('Payload encoding (default: auto)'),
     }),
   }, async (args) => {
